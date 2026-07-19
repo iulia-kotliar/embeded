@@ -6,13 +6,28 @@
 void setup() {
   pinMode(BLUE_LED_PIN, OUTPUT);
   pinMode(RED_LED_PIN, OUTPUT);
+  digitalWrite(RED_LED_PIN, LOW);
+  digitalWrite(BLUE_LED_PIN, LOW);
 }
 
 void loop() {
-  digitalWrite(BLUE_LED_PIN, HIGH);
-  digitalWrite(RED_LED_PIN, LOW);
-  delay(500);
-  digitalWrite(BLUE_LED_PIN, LOW);
+  // Червоний - подвійний спалах
   digitalWrite(RED_LED_PIN, HIGH);
-  delay(500);
+  delay(50);
+  digitalWrite(RED_LED_PIN, LOW);
+  delay(50);
+  digitalWrite(RED_LED_PIN, HIGH);
+  delay(50);
+  digitalWrite(RED_LED_PIN, LOW);
+  delay(150);
+
+  // Синій - подвійний спалах
+  digitalWrite(BLUE_LED_PIN, HIGH);
+  delay(50);
+  digitalWrite(BLUE_LED_PIN, LOW);
+  delay(50);
+  digitalWrite(BLUE_LED_PIN, HIGH);
+  delay(50);
+  digitalWrite(BLUE_LED_PIN, LOW);
+  delay(150);
 }
