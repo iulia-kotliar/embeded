@@ -41,6 +41,31 @@ void checkButton(int pin, bool &lastState, Mode modeToSet, const char* label){
   lastState = state;
 }
 
+// Returns true if it detected & handled the combo press
+bool checkBothButtons(){
+  bool buttonState = digitalRead(BUTTON_PIN);
+  bool bootState = digitalRead(BOOT_BUTTON_PIN);
+
+  // Trigger only on the transition into "both pressed"
+  bool wasBothUp = (lastButtonState == HIGH) || (lastBootState == HIGH);
+  bool isBothDown = (buttonState == LOW) && (bootState == LOW);
+
+  if (wasBothUp && isBothDown) {
+    delay(debounceDelay);
+    buttonState = digitalRead(BUTTON_PIN);
+    bootState = digitalRead(BOOT_BUTTON_PIN);
+    if (buttonState == LOW && bootState == LOW) {
+      currentMode = NONE;
+      Serial.println("Both buttons pressed -> mode NONE");
+      lastButtonState = LOW;
+      lastBootState = LOW;
+      return true;
+    }
+  }
+
+  return false;
+}
+
 void blink(unsigned long delayTime){
   digitalWrite(RED_LED_PIN, HIGH);
   digitalWrite(BLUE_LED_PIN, LOW);
@@ -51,8 +76,10 @@ void blink(unsigned long delayTime){
 }
 
 void loop() {
-  checkButton(BUTTON_PIN, lastButtonState, FAST, "External button");
-  checkButton(BOOT_BUTTON_PIN, lastBootState, SLOW, "BOOT button");
+  if (!checkBothButtons()) {
+    checkButton(BUTTON_PIN, lastButtonState, FAST, "External button");
+    checkButton(BOOT_BUTTON_PIN, lastBootState, SLOW, "BOOT button");
+  }
 
   switch (currentMode) {
     case FAST:
@@ -62,6 +89,8 @@ void loop() {
       blink(500);
       break;
     case NONE:
+      digitalWrite(RED_LED_PIN, LOW);
+      digitalWrite(BLUE_LED_PIN, LOW);
       break;
   }
 }
