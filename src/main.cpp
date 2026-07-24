@@ -3,28 +3,34 @@
 #define BUTTON_LEFT 15
 #define BUTTON_RIGHT 3
 
-int16_t counter_left = 0;
-int16_t counter_right = 0;
+volatile uint16_t counter_left = 0;
+volatile uint16_t counter_right = 0;
 
-void IRAM_ATTR reaction_left() {
-  counter_left++;
-  //Serial.println("\nLEFT Button Pressed! Count: " + String(counter_left));
-}
+uint16_t shown_left = 0;
+uint16_t shown_right = 0;
 
-void IRAM_ATTR reaction_right() {
-  counter_right++;
-  //Serial.println("\nRIGHT Button Pressed! Count: " + String(counter_right));
-}
+void IRAM_ATTR reaction_left()  { counter_left++; }
+void IRAM_ATTR reaction_right() { counter_right++; }
 
 void setup() {
-  pinMode(BUTTON_LEFT, INPUT);
-  pinMode(BUTTON_RIGHT, INPUT);
   Serial.begin(115200);
+  pinMode(BUTTON_LEFT, INPUT_PULLUP);
+  pinMode(BUTTON_RIGHT, INPUT_PULLUP);
   attachInterrupt(digitalPinToInterrupt(BUTTON_LEFT), reaction_left, FALLING);
   attachInterrupt(digitalPinToInterrupt(BUTTON_RIGHT), reaction_right, FALLING);
 }
 
 void loop() {
-  Serial.print("HELLO");
-  delay(250);
+  uint16_t l = counter_left;
+  uint16_t r = counter_right;
+
+  if (l != shown_left) {
+    Serial.printf("LEFT:  total %u  (+%u)\n", l, (uint16_t)(l - shown_left));
+    shown_left = l;
+  }
+  if (r != shown_right) {
+    Serial.printf("RIGHT: total %u  (+%u)\n", r, (uint16_t)(r - shown_right));
+    shown_right = r;
+  }
+  delay(50);
 }
