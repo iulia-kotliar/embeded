@@ -4,10 +4,9 @@
 #define BUTTON_PIN 21
 #define LED_PIN 12
 
-const int THRESHOLD = 3500; 
-
-enum State { OFF, ARMED, ALERT };
-State currentState = OFF;
+enum State { AUTO = 0, ON = 1, OFF = 2 };
+State currentState = AUTO;
+const int THRESHOLD = 3500;
 
 bool lastButtonState = HIGH;
 const unsigned long debounceDelay = 50;
@@ -30,37 +29,29 @@ void loop() {
     delay(debounceDelay);
     buttonState = digitalRead(BUTTON_PIN);
     if (buttonState == LOW) {
-      if (currentState == OFF) {
-        currentState = ARMED;
-        Serial.println("Armed");
-      } else {
-        // З ARMED або ALERT кнопка скидає систему у вимкнений стан
-        currentState = OFF;
-        digitalWrite(LED_PIN, LOW);
-        Serial.println("Off");
-      }
+      currentState = (State)((currentState + 1) % 3);  // 0 -> 1 -> 2 -> 0
     }
   }
 
   lastButtonState = buttonState;
 
   // Блок логіки станів
-  if (currentState == OFF) {
-    // Система вимкнена
-    digitalWrite(LED_PIN, LOW);
-  }
-  else if (currentState == ARMED) {
-    // Система на охороні
-    digitalWrite(LED_PIN, LOW);
+  if (currentState == AUTO) {
     int ldrValue = analogRead(AN_PIN);
-    // Якщо світло перекрили (значення впало нижче порогу)
     if (ldrValue < THRESHOLD) {
-      currentState = ALERT;  // АВТОМАТИЧНО перемикаємо стан на "ТРИВОГА"
-      Serial.println("Alert");
+      digitalWrite(LED_PIN, HIGH);
+      Serial.println("Auto LED on");
+    } else {
+      digitalWrite(LED_PIN, LOW);
+      Serial.println("Auto LED off");
     }
   }
-  else if (currentState == ALERT) {
-    // Тривога: світлодіод увімкнено постійно, чекаємо на скидання кнопкою
+  else if (currentState == ON) {
     digitalWrite(LED_PIN, HIGH);
+    Serial.println("On mode");
+  }
+  else if (currentState == OFF) {
+    digitalWrite(LED_PIN, LOW);
+    Serial.println("Off mode");
   }
 }
